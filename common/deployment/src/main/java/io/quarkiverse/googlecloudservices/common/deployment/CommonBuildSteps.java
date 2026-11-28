@@ -44,7 +44,11 @@ public class CommonBuildSteps {
                 // Required for Netty HTTP
                 .addRuntimeInitializedClass("io.netty.handler.codec.compression.ZstdConstants")
                 .addRuntimeInitializedClass("io.netty.handler.codec.compression.BrotliOptions")
-                .addRuntimeInitializedClass("io.vertx.core.impl.buffer.VertxByteBufAllocator");
+                .addRuntimeInitializedClass("io.vertx.core.impl.buffer.VertxByteBufAllocator")
+                // Conscrypt providers are created in static holders (gax-httpjson, grpc-netty). They must not be
+                // initialized at build time, otherwise the provider ends up in the image heap and the build fails.
+                .addRuntimeInitializedClass("com.google.api.gax.httpjson.HttpJsonConscryptUtils$ConscryptProviderHolder")
+                .addRuntimeInitializedClass("io.grpc.netty.GrpcSslContexts$ConscryptHolder");
         return builder.build();
     }
 }

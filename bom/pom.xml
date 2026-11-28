@@ -20,7 +20,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
-        <google-cloud-sdk.version>26.84.0</google-cloud-sdk.version>
+        <google-cloud-sdk.version>26.94.0</google-cloud-sdk.version>
         <firebase-admin-sdk.version>9.12.0</firebase-admin-sdk.version>
         <sztd-jni.version>1.5.7-28</sztd-jni.version>
         <brotli4j.version>1.24.0</brotli4j.version>
@@ -34,6 +34,9 @@
         <animal-sniffer.version>1.29.1</animal-sniffer.version> <!-- mess in google-cloud-storage -->
         <protobuf-version>4.36.2</protobuf-version> <!-- mess in Firebase -->
         <re2j-version>1.8</re2j-version>
+        <opentelemetry-gcp-resources.version>1.45.0-alpha</opentelemetry-gcp-resources.version><!-- mess in google-cloud-storage vs bigtable/spanner; remove once storage aligns -->
+        <detector-resources-support.version>0.36.0</detector-resources-support.version><!-- same as above; latest release of this artifact -->
+        <google-cloud-opentelemetry.version>0.37.0</google-cloud-opentelemetry.version><!-- libraries-bom still manages 0.33.0, which needs the removed semconv ResourceAttributes class (fixed in 0.35.0) -->
     </properties>
 
     <dependencyManagement>
@@ -55,6 +58,27 @@
                 <groupId>com.google.firebase</groupId>
                 <artifactId>firebase-admin</artifactId>
                 <version>${firebase-admin-sdk.version}</version>
+            </dependency>
+            <!-- Dependency convergence: storage lags behind bigtable/spanner on these -->
+            <dependency>
+                <groupId>io.opentelemetry.contrib</groupId>
+                <artifactId>opentelemetry-gcp-resources</artifactId>
+                <version>${opentelemetry-gcp-resources.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.cloud.opentelemetry</groupId>
+                <artifactId>exporter-metrics</artifactId>
+                <version>${google-cloud-opentelemetry.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.cloud.opentelemetry</groupId>
+                <artifactId>shared-resourcemapping</artifactId>
+                <version>${google-cloud-opentelemetry.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.cloud.opentelemetry</groupId>
+                <artifactId>detector-resources-support</artifactId>
+                <version>${detector-resources-support.version}</version>
             </dependency>
             <!-- Shim used by Firestore to resolve upstream issue -->
             <dependency>
