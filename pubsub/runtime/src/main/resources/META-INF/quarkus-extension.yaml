@@ -11,6 +11,6 @@ metadata:
   - "cloud"
   - "messaging"
   guide: "https://quarkiverse.github.io/quarkiverse-docs/quarkus-google-cloud-services/main/pubsub.html"
-  status: "preview"
+  status: "stable"
   config:
   - "quarkus.google.cloud.pubsub."

@@ -11,6 +11,6 @@ metadata:
   - "cloud"
   - "data"
   guide: "https://quarkiverse.github.io/quarkiverse-docs/quarkus-google-cloud-services/main/firestore.html"
-  status: "preview"
+  status: "stable"
   config: 
   - "quarkus.google.cloud.firestore."
