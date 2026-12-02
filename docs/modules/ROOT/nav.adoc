@@ -14,4 +14,3 @@
 * xref:secretmanager.adoc[Secret Manager]
 * xref:spanner.adoc[Spanner]
 * xref:storage.adoc[Storage]
-* xref:vertexai.adoc[Vertex AI]

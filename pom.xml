@@ -41,7 +41,6 @@
     <module>bigtable</module>
     <module>secret-manager</module>
     <module>logging</module>
-    <module>vertx-ai</module>
     <module>genai</module>
     
     <module>integration-tests</module>
