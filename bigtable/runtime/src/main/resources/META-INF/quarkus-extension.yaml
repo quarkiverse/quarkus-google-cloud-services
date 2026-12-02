@@ -11,4 +11,4 @@ metadata:
   - "cloud"
   - "data"
   guide: "https://quarkiverse.github.io/quarkiverse-docs/quarkus-google-cloud-services/main/bigtable.html"
-  status: "preview"
+  status: "stable"

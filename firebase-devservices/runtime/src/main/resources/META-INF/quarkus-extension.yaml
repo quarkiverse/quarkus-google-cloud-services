@@ -11,6 +11,6 @@ metadata:
   - "cloud"
   - "data"
   guide: "https://quarkiverse.github.io/quarkiverse-docs/quarkus-google-cloud-services/main/firebase-devservices.html"
-  status: "experimental"
+  status: "preview"
   config: 
   - "quarkus.google.cloud.devservices."

@@ -11,4 +11,4 @@ metadata:
     - "cloud"
     - "security"
   guide: "https://quarkiverse.github.io/quarkiverse-docs/quarkus-google-cloud-services/main/secretmanager.html"
-  status: "preview"
+  status: "stable"

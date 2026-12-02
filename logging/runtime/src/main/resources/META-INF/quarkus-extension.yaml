@@ -10,6 +10,6 @@ metadata:
   categories:
   - "cloud"
   guide: "https://quarkiverse.github.io/quarkiverse-docs/quarkus-google-cloud-services/main/logging.html"
-  status: "experimental"
+  status: "stable"
   config: 
   - "quarkus.google.cloud.logging."
