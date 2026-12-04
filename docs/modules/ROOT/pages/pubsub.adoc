@@ -268,8 +268,7 @@ configured.
 The adapters differ in how long they wait:
 
 * The Google Cloud Functions adapter waits for at most
-`quarkus.google.cloud.pubsub.push.functions.ack-timeout-seconds` (60 seconds by default) and then responds with status
-500. This does not stop your receiver, which may still complete its work before the message is processed again.
+`quarkus.google.cloud.pubsub.push.functions.ack-timeout-seconds` (60 seconds by default) and then responds with status 500. This does not stop your receiver, which may still complete its work before the message is processed again.
 * The Vert.x HTTP adapter does not apply a time limit of its own.
 
 To avoid problems:
