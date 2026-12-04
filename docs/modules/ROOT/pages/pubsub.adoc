@@ -199,6 +199,17 @@ Note that any message which cannot be successfully delivered to the application 
 redelivery. This includes errors or simply failing to `ack()` the message using the `AckReplyConsumer` provided
 in the `MessageReceiver` interface.
 
+*!!Important!!*
+
+You need to use the module `quarkus-pubsub-push-vertx-http` as a dependency in your own code to use this functionality. Previously the push logic was automatically packaged as a dependency, however this was found to conflict with the usage of Pubsub from Google Cloud Functions. Include the following in your project pom.xml (or an equivalent for Gradle or other build tools):
+
+```xml
+        <dependency>
+            <groupId>io.quarkiverse.googlecloudservices</groupId>
+            <artifactId>quarkus-google-cloud-pubsub-push-vertx-http</artifactId>
+        </dependency>
+```
+
 When running quarkus-tests, messages will also be authenticated, which will fail as you cannot provide a valid JWT
 signed with the Google private keys. To resolve this issue, there are two options:
 
@@ -214,6 +225,66 @@ shared network container name as the hostname._
 
 Consult the https://cloud.google.com/pubsub/docs/push[Google Cloud PubSub push] documentation for more information on
 the push model, configuring the topics and subscriptions and configuring authentication.
+
+=== Push messages in Google Cloud Functions
+
+When using `quarkus-google-cloud-functions`, add the `quarkus-google-cloud-pubsub-push-google-cloud-functions`
+extension instead of the Vert.x HTTP adapter, and delegate from your function:
+
+[source, java]
+----
+@ApplicationScoped
+public class PushFunction implements HttpFunction {
+    @Inject
+    PubSubPushFunctionHandler handler;
+
+    @Override
+    public void service(HttpRequest request, HttpResponse response) throws Exception {
+        handler.handle(request, response);
+    }
+}
+----
+
+Set `quarkus.google.cloud.pubsub.push.enabled=true`. To use `PubSubPushManager.getEndpointUrl()`, also set
+`quarkus.google.cloud.pubsub.push.endpoint-path=/`.
+
+The port is detected automatically: the test server port in tests, otherwise the `PORT` environment variable, or 8080.
+You can override it with `quarkus.google.cloud.pubsub.push.functions.port`.
+
+NOTE: `getEndpointUrl()` is meant for local runs and tests, for both push adapters. It uses the port the application
+listens on, which is not part of the public URL of a deployed service. For production push subscriptions, configure the
+public URL of your service or function.
+
+=== Acknowledgement deadline and redelivery
+
+For push subscriptions, the HTTP request is the delivery and the response status is the acknowledgement. Both push
+adapters respond only after your `MessageReceiver` calls `ack()` or `nack()`. Pub/Sub waits no longer than the
+https://cloud.google.com/pubsub/docs/subscription-properties[acknowledgement deadline] of the subscription (10 seconds
+by default, 600 seconds at most). If it receives no successful response in time, it sends the message again, possibly
+while your receiver is still processing the first delivery. A receiver that is always slower than the deadline may
+never acknowledge the message, which is then redelivered until it expires or is moved to a dead-letter topic, if one is
+configured.
+
+The adapters differ in how long they wait:
+
+* The Google Cloud Functions adapter waits for at most
+`quarkus.google.cloud.pubsub.push.functions.ack-timeout-seconds` (60 seconds by default) and then responds with status
+500. This does not stop your receiver, which may still complete its work before the message is processed again.
+* The Vert.x HTTP adapter does not apply a time limit of its own.
+
+To avoid problems:
+
+* Set the acknowledgement deadline of the subscription longer than your slowest processing, with some margin. When
+using Google Cloud Functions, keep the `ack-timeout-seconds` setting at or below this deadline, and make sure the
+timeout of the function itself is long enough.
+* Make your receivers idempotent, for example by keeping track of processed message IDs. Push subscriptions do not
+support https://cloud.google.com/pubsub/docs/exactly-once-delivery[exactly-once delivery].
+* For long-running work, first store the task durably, then call `ack()` and process the task separately. Do not rely on
+work that continues in the background of a function after the response has been sent.
+
+NOTE: Subscriptions created with `QuarkusPubSub.createPushSubscription()` (or
+`createTopicsAndPushSubscriptions()`) use the default deadline of 10 seconds. If you need a longer deadline, create the
+subscription yourself.
 
 == Dev Service
 

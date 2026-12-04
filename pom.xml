@@ -32,6 +32,8 @@
 
     <module>bigquery</module>
     <module>pubsub</module>
+    <module>pubsub-push-vertx-http</module>
+    <module>pubsub-push-google-cloud-functions</module>
     <module>spanner</module>
     <module>storage</module>
     <module>firebase-devservices</module>

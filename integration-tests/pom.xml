@@ -32,6 +32,7 @@
             </activation>
             <modules>
                 <module>google-cloud-functions</module>
+                <module>pubsub-push-google-cloud-functions</module>
                 <module>app-engine</module>
                 <module>firebase-admin</module>
                 <module>firebase</module>

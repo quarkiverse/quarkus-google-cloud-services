@@ -1,7 +1,5 @@
 package io.quarkiverse.googlecloudservices.pubsub.push;
 
-import static io.quarkiverse.googlecloudservices.pubsub.push.GooglePubSubAuthenticationHandler.VERIFICATION_TOKEN_NAME;
-
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
@@ -23,8 +21,6 @@ import com.google.cloud.pubsub.v1.SubscriberInterface;
 import com.google.pubsub.v1.ProjectSubscriptionName;
 import com.google.pubsub.v1.PubsubMessage;
 
-import io.quarkus.vertx.http.HttpServer;
-
 /**
  * This class manages pub-sub push subscriptions (see <a href="https://cloud.google.com/pubsub/docs/push">here</a>).
  * <p>
@@ -39,6 +35,11 @@ public class PubSubPushManager {
 
     private static final Logger LOGGER = Logger.getLogger(PubSubPushManager.class.getName());
 
+    /**
+     * Name of the query parameter carrying the verification token
+     */
+    public static final String VERIFICATION_TOKEN_NAME = "token";
+
     private final ConcurrentHashMap<ProjectSubscriptionName, MessageReceiver> messageReceivers = new ConcurrentHashMap<>();
 
     @ConfigProperty(name = "quarkus.google.cloud.pubsub.push.enabled")
@@ -51,7 +52,7 @@ public class PubSubPushManager {
     Optional<String> verificationToken;
 
     @Inject
-    Instance<HttpServer> httpServer;
+    Instance<PushServerAddressProvider> addressProvider;
 
     /**
      * Get the endpoint URL for the push subscription. This can be used for testing to configure the push endpoints
@@ -62,11 +63,14 @@ public class PubSubPushManager {
      * the container much be made available through TestContainer#expostHostPort(), in which case the host paramter
      * is set to "host.testcontainers.internal".
      * <p/>
-     * This method will use the configured HTTP server to determine the port and scheme (http or https) to use for the
+     * This method will use the push transport extension to determine the port and scheme (http or https) to use for the
      * endpoint URL.
      * <p/>
      * Note that this method will throw an exception if the HTTP server is not available or if the port cannot be
      * determined.
+     * <p/>
+     * This method is meant for local runs and tests. The port is the one the application listens on, which is not part
+     * of the public URL of a deployed service.
      * <p/>
      * This method will also append the verification token as a query parameter if it is configured.
      *
@@ -82,24 +86,18 @@ public class PubSubPushManager {
                     "Cannot get the endpoint URL when push is enabled but no endpoint path is configured");
         }
 
-        var httpServerInstance = httpServer.get();
-
-        var port = httpServerInstance.getPort();
-        var scheme = "http";
-        if (port == -1) {
-            port = httpServerInstance.getSecurePort();
-            scheme = "https";
-            if (port == -1) {
-                throw new IllegalStateException(
-                        "Cannot get the endpoint URL when push is enabled but no HTTP port can be resolved");
-            }
+        if (!addressProvider.isResolvable()) {
+            throw new IllegalStateException(
+                    "Cannot get the endpoint URL without a push transport extension, such as pubsub-push-vertx-http");
         }
+        var address = addressProvider.get().serverAddress();
+
         try {
             return new URI(
-                    scheme,
+                    address.scheme(),
                     null,
                     host,
-                    port,
+                    address.port(),
                     endpointPath.get(),
                     verificationToken.map(token -> VERIFICATION_TOKEN_NAME + "=" + token).orElse(null),
                     null);
