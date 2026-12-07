@@ -34,7 +34,7 @@
         <animal-sniffer.version>1.29.2</animal-sniffer.version> <!-- mess in google-cloud-storage -->
         <protobuf-version>4.36.2</protobuf-version> <!-- mess in Firebase -->
         <re2j-version>1.9</re2j-version>
-        <opentelemetry-gcp-resources.version>1.62.1-alpha</opentelemetry-gcp-resources.version><!-- mess in google-cloud-storage vs bigtable/spanner; remove once storage aligns -->
+        <opentelemetry-gcp-resources.version>1.63.0-alpha</opentelemetry-gcp-resources.version><!-- mess in google-cloud-storage vs bigtable/spanner; remove once storage aligns -->
         <detector-resources-support.version>0.36.0</detector-resources-support.version><!-- same as above; latest release of this artifact -->
         <google-cloud-opentelemetry.version>0.37.0</google-cloud-opentelemetry.version><!-- libraries-bom still manages 0.33.0, which needs the removed semconv ResourceAttributes class (fixed in 0.35.0) -->
     </properties>
