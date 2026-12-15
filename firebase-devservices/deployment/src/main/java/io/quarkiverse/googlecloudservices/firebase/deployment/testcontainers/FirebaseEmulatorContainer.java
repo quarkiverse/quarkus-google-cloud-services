@@ -1588,7 +1588,14 @@ public class FirebaseEmulatorContainer extends GenericContainer<FirebaseEmulator
                 }
             }
 
-            // TODO: Validate if a custom firebase.json is defined, that the hosts are defined as 0.0.0.0
+            if (emulatorConfig.customFirebaseJson.isPresent()) {
+                try {
+                    new CustomFirebaseConfigReader()
+                            .validateEmulatorHosts(emulatorConfig.customFirebaseJson.get());
+                } catch (IOException e) {
+                    throw new IllegalStateException("Failed to validate emulator hosts in custom firebase.json", e);
+                }
+            }
         }
 
         private void configureBaseImage() {

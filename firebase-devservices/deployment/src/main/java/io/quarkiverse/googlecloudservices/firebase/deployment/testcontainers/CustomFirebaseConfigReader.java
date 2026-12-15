@@ -14,8 +14,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.testcontainers.shaded.com.fasterxml.jackson.databind.ObjectMapper;
 
-import io.quarkiverse.googlecloudservices.firebase.deployment.testcontainers.json.Emulators;
-import io.quarkiverse.googlecloudservices.firebase.deployment.testcontainers.json.FirebaseConfig;
+import io.quarkiverse.googlecloudservices.firebase.deployment.testcontainers.json.*;
 
 /**
  * Reader for the firebase.json file to convert it to the
@@ -24,6 +23,7 @@ import io.quarkiverse.googlecloudservices.firebase.deployment.testcontainers.jso
 class CustomFirebaseConfigReader {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CustomFirebaseConfigReader.class);
+    private static final String ALL_IP = "0.0.0.0";
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -43,6 +43,62 @@ class CustomFirebaseConfigReader {
                 readFirestore(root.getFirestore(), customFirebaseJson),
                 readFunctions(root.getFunctions(), customFirebaseJson),
                 readEmulators(root.getEmulators()));
+    }
+
+    /**
+     * Validate that all emulators explicitly configured in a custom firebase.json listen on 0.0.0.0, so they are
+     * reachable from outside the container.
+     *
+     * @param customFirebaseJson The path to the file
+     * @throws IOException In case the file could not be read
+     */
+    public void validateEmulatorHosts(Path customFirebaseJson) throws IOException {
+        var root = readCustomFirebaseJson(customFirebaseJson);
+
+        if (root == null || root.getEmulators() == null) {
+            return;
+        }
+
+        var invalidHosts = configuredEmulatorHosts(root.getEmulators()).stream()
+                .filter(emulatorHost -> !emulatorHost.isValid())
+                .map(emulatorHost -> emulatorHost.name() + "=" + emulatorHost.host())
+                .collect(Collectors.joining(", "));
+
+        if (!invalidHosts.isEmpty()) {
+            throw new IllegalStateException(
+                    "When using a custom firebase.json, all emulator hosts must be set to 0.0.0.0 so the emulators are reachable from inside the Testcontainer. Invalid host(s): "
+                            + invalidHosts);
+        }
+    }
+
+    private record EmulatorHost(String name, String host) {
+
+        private boolean isValid() {
+            // Hosts may be omitted depending on the Firebase CLI defaults, only explicit hosts are validated.
+            return host == null || host.isBlank() || ALL_IP.equals(host.trim());
+        }
+    }
+
+    private List<EmulatorHost> configuredEmulatorHosts(Emulators emulators) {
+        return List.of(
+                new EmulatorHost("apphosting", hostOf(emulators.getApphosting(), Apphosting::getHost)),
+                new EmulatorHost("auth", hostOf(emulators.getAuth(), Auth::getHost)),
+                new EmulatorHost("database", hostOf(emulators.getDatabase(), Database::getHost)),
+                new EmulatorHost("dataconnect", hostOf(emulators.getDataconnect(), Dataconnect::getHost)),
+                new EmulatorHost("eventarc", hostOf(emulators.getEventarc(), Eventarc::getHost)),
+                new EmulatorHost("firestore", hostOf(emulators.getFirestore(), Firestore::getHost)),
+                new EmulatorHost("functions", hostOf(emulators.getFunctions(), Functions::getHost)),
+                new EmulatorHost("hosting", hostOf(emulators.getHosting(), Hosting::getHost)),
+                new EmulatorHost("hub", hostOf(emulators.getHub(), Hub::getHost)),
+                new EmulatorHost("logging", hostOf(emulators.getLogging(), Logging::getHost)),
+                new EmulatorHost("pubsub", hostOf(emulators.getPubsub(), Pubsub::getHost)),
+                new EmulatorHost("storage", hostOf(emulators.getStorage(), Storage::getHost)),
+                new EmulatorHost("tasks", hostOf(emulators.getTasks(), Tasks::getHost)),
+                new EmulatorHost("ui", hostOf(emulators.getUi(), Ui::getHost)));
+    }
+
+    private static <T> String hostOf(T config, Function<T, String> hostGetter) {
+        return config == null ? null : hostGetter.apply(config);
     }
 
     private record EmulatorMergeStrategy<T>(
