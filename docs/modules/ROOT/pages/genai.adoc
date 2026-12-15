@@ -92,6 +92,10 @@ public class GenAIResource {
 Replace the `quarkus-google-cloud-vertex-ai` dependency by `quarkus-google-cloud-genai` and the `quarkus.google.cloud.vertexai.*` properties by `quarkus.google.cloud.genai.*`.
 Then replace the `VertexAI` and `GenerativeModel` usages by the `Client` API, see the https://cloud.google.com/vertex-ai/generative-ai/docs/deprecations/genai-vertexai-sdk[Google migration guide].
 
+== Related resources
+
+You can find a detailed blog post about how to use this extension in the article [Create a chatbot with Google Generative AI and Quarkus](https://www.loicmathieu.fr/wordpress/informatique/create-a-chatbot-with-google-generative-ai-and-quarkus/).
+
 == Configuration Reference
 
 include::./includes/quarkus-google-cloud-genai.adoc[]
