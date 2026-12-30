@@ -101,8 +101,7 @@
             <dependency>
                 <groupId>com.aayushatharva.brotli4j</groupId>
                 <artifactId>brotli4j</artifactId>
-                <version>1.24.0</version>
-                <scope>${brotli4j.version}</scope>
+                <version>${brotli4j.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.eclipse.jetty.alpn</groupId>
