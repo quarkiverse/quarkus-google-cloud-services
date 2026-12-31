@@ -87,7 +87,7 @@ public class FirebaseEmulatorContainerIntegrationTest {
             .withHostingPath(tempHostingContentDir.toPath())
             .withFunctionsFromPath(new File("src/test/functions").toPath())
             .withEmulatorsOnPorts(
-                    FirebaseEmulatorContainer.Emulator.AUTHENTICATION, 6000,
+                    FirebaseEmulatorContainer.Emulator.AUTHENTICATION, 6012,
                     FirebaseEmulatorContainer.Emulator.REALTIME_DATABASE, 6001,
                     FirebaseEmulatorContainer.Emulator.CLOUD_FIRESTORE, 6002,
                     FirebaseEmulatorContainer.Emulator.CLOUD_FIRESTORE_WS, 6003,

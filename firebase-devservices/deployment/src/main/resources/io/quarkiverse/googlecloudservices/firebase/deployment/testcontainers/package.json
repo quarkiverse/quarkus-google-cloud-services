@@ -1,0 +1,9 @@
+{
+  "name": "firebase-devservices-defaults",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Default firebase-tools version of the Firebase Dev Service, read at runtime and updated by Dependabot. A new major version may require another Node.js (DEFAULT_IMAGE_NAME) or Java (Dockerfile.base) version.",
+  "dependencies": {
+    "firebase-tools": "16.0.1"
+  }
+}
