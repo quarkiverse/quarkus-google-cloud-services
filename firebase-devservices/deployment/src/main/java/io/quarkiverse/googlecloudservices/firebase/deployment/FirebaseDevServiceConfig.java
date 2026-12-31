@@ -87,7 +87,7 @@ public interface FirebaseDevServiceConfig {
 
             /**
              * The version of the firebase tools to use. Default is to auto-detect it from a package.json file
-             * or else use the latest available version.
+             * or else use the version this extension is tested with.
              */
             Optional<String> firebaseVersion();
 
@@ -161,7 +161,7 @@ public interface FirebaseDevServiceConfig {
                 /**
                  * Sets the Docker image name for the Google Cloud SDK.
                  * This image is used to emulate the Pub/Sub service in the development environment.
-                 * The default value is 'node:23-alpine'.
+                 * The default value is 'node:22-alpine'.
                  * <p>
                  * See also the documentation on Custom Docker images for more info about this image.
                  */

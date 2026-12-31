@@ -11,10 +11,19 @@ updates:
       interval: "daily"
     ignore:
       - dependency-name: "org.apache.maven.plugins:maven-compiler-plugin"
+  # firebase-tools: the default used by the Firebase Dev Service and the versions pinned for the tests
   - package-ecosystem: npm
-    directory: "/"
+    directories:
+      - "/firebase-devservices/deployment"
+      - "/firebase-devservices/deployment/src/main/resources/io/quarkiverse/googlecloudservices/firebase/deployment/testcontainers"
+      - "/integration-tests/firebase"
+      - "/integration-tests/main"
     schedule:
       interval: "daily"
+    groups:
+      firebase-tools:
+        patterns:
+          - "firebase-tools"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

@@ -133,15 +133,26 @@ Currently the base image builder uses the following steps:
 
 This means that if you need to alter any of the steps previously mentioned, you need to remove the mentioned base image.
 
+== Firebase Tools version
+
+The version of Firebase Tools is determined as follows:
+
+. the value of `quarkus.google.cloud.devservices.firebase.emulator.firebase-version`, if set
+. otherwise the `firebase-tools` version in the `package.json` file in the working directory, if present
+. otherwise the version this extension is tested with
+
+Firebase Tools 16 requires Node.js 22 and Java 25. Both are provided by the default emulator image, so they
+do not affect the Java version your application needs.
+
 == Custom Docker image
 
 To run the emulators, a custom Docker image is build on the fly to run the Firebase emulators. This image is based on a NodeJS based image (refer to the configuration of the default value of `quarkus.google.cloud.firebase.devservice.image-name` to see the base image).
 
 You can configure a custom image if needed as base image to run the Firebase Emulators in. This image has the following requirements:
 
-* The image must support NodeJS in a version compatible with the required Firebase Tools
+* The image must support NodeJS in a version compatible with the required Firebase Tools (Node.js 22 or later for Firebase Tools 16)
 * The image must be `alpine` based (or at least able to install the following packages using `apk`: )
-** openjdk21-jre
+** openjdk25-jre
 ** bash
 ** curl
 ** openssl

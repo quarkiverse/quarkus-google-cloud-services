@@ -36,7 +36,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-The version of the firebase tools to use. Default is to auto-detect it from a package.json file or else use the latest available version.
+The version of the firebase tools to use. Default is to auto-detect it from a package.json file or else use the version this extension is tested with.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -57,7 +57,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Sets the Docker image name for the Google Cloud SDK. This image is used to emulate the Pub/Sub service in the development environment. The default value is 'node:23-alpine'.
+Sets the Docker image name for the Google Cloud SDK. This image is used to emulate the Pub/Sub service in the development environment. The default value is 'node:22-alpine'.
 
 See also the documentation on Custom Docker images for more info about this image.
 
@@ -70,7 +70,7 @@ Environment variable: `+++QUARKUS_GOOGLE_CLOUD_DEVSERVICES_FIREBASE_EMULATOR_DOC
 endif::add-copy-button-to-env-var[]
 --
 |string
-|`+++node:20-alpine+++`
+|`+++node:22-alpine+++`
 
 a|icon:lock[title=Fixed at build time] [[quarkus-google-cloud-firebase-devservices_quarkus-google-cloud-devservices-firebase-emulator-docker-docker-user]] [.property-path]##link:#quarkus-google-cloud-firebase-devservices_quarkus-google-cloud-devservices-firebase-emulator-docker-docker-user[`+++quarkus.google.cloud.devservices.firebase.emulator.docker.docker-user+++`]##
 ifdef::add-copy-button-to-config-props[]

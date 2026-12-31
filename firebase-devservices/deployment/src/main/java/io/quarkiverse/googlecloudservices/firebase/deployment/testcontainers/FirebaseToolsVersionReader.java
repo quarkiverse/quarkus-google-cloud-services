@@ -7,6 +7,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -50,8 +51,26 @@ public class FirebaseToolsVersionReader {
                         return DEFAULT_FIREBASE_VERSION;
                     });
         } catch (IOException | JacksonException e) {
-            LOGGER.info("package.json file was not found, defaulting to latest version of firebase-tools");
+            LOGGER.info("package.json file was not found, defaulting to firebase-tools {}", DEFAULT_FIREBASE_VERSION);
             return DEFAULT_FIREBASE_VERSION;
+        }
+    }
+
+    /**
+     * Reads the default firebase-tools version from the package.json file bundled with this extension.
+     */
+    static String readDefaultVersion() {
+        try (var resource = FirebaseToolsVersionReader.class.getResourceAsStream("package.json")) {
+            if (resource == null) {
+                throw new IllegalStateException("Resource not found: package.json");
+            }
+
+            return new JsonMapper().readValue(resource, PackageJson.class)
+                    .getFirebaseToolsVersion()
+                    .map(FirebaseToolsVersionReader::cleanSemVer)
+                    .orElseThrow(() -> new IllegalStateException("No firebase-tools version in package.json resource"));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 

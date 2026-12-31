@@ -9,7 +9,7 @@
   "author": "Jeroen Benckhuijsen (jeroen.benckhuijsen@group9.nl)",
   "license": "Apache-2.0",
   "engines": {
-    "node": "20"
+    "node": "22"
   },
   "dependencies": {
     "firebase-admin": "^13.0.1",

@@ -7,7 +7,8 @@ ARG USER_ID
 ARG GROUP_ID
 ARG FIREBASE_VERSION
 
-RUN apk --no-cache add openjdk21-jre bash curl openssl gettext nano nginx sudo && \
+# The Java version must satisfy the default firebase-tools version (see package.json), update it manually
+RUN apk --no-cache add openjdk25-jre bash curl openssl gettext nano nginx sudo && \
     npm cache clean --force && \
     npm i -g firebase-tools@${FIREBASE_VERSION} && \
     deluser nginx && delgroup abuild && delgroup ping && \

@@ -475,15 +475,15 @@ public class FirebaseEmulatorContainer extends GenericContainer<FirebaseEmulator
      */
     public static final String IMAGE_NAME = "localhost/testcontainers/firebase";
 
-    // Use node:20 for now because of https://github.com/firebase/firebase-tools/issues/7173
     /**
-     * The default image to use for building the docker image.
+     * The default image to use for building the docker image. Its Node.js version must satisfy the default firebase-tools
+     * version (see the package.json resource); update it manually when a new firebase-tools version requires it.
      */
-    public static final String DEFAULT_IMAGE_NAME = "node:20-alpine";
+    public static final String DEFAULT_IMAGE_NAME = "node:22-alpine";
     /**
-     * The default version of the firebase tools to install.
+     * The default version of the firebase tools to install, as declared in the package.json resource of this package.
      */
-    public static final String DEFAULT_FIREBASE_VERSION = "latest";
+    public static final String DEFAULT_FIREBASE_VERSION = FirebaseToolsVersionReader.readDefaultVersion();
 
     /**
      * Builder for the {@link FirebaseEmulatorContainer} configuration.
